@@ -20,7 +20,8 @@ public class ProbabilityEstimator {
     }
 
     public float getProbability(String word, Tag tag) throws IOException {
-        String key = String.format(KEY_FORMAT, word, tag);
-        return dict.get(key, 0) / MULTIPLIER;
+        // the key KEY_FORMAT "%s:%s" is followed in the DAWG part by part - String.format parsed the format, built the
+        // key and its UTF-8 bytes and boxed the value, for every candidate of every word
+        return dict.getInt(word, ':', tag.toString(), 0) / MULTIPLIER;
     }
 }

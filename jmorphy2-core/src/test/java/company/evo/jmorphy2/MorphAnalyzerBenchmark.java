@@ -1,9 +1,7 @@
 package company.evo.jmorphy2;
 
-import org.junit.Test;
-import org.junit.Before;
-import org.junit.runner.RunWith;
-import org.junit.runners.JUnit4;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
 import java.io.BufferedReader;
@@ -14,7 +12,6 @@ import java.util.List;
 import java.util.ArrayList;
 
 
-@RunWith(JUnit4.class)
 public class MorphAnalyzerBenchmark {
     private static final String WORDS_FREQ_RESOURCE =
         "/company/evo/jmorphy2/unigrams.txt";
@@ -24,7 +21,7 @@ public class MorphAnalyzerBenchmark {
     private List<WordCount> words;
     private boolean initialized = false;
 
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         if (!initialized) {
             morph = Jmorphy2TestsHelpers.newMorphAnalyzer("ru");

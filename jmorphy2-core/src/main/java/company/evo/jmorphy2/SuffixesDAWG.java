@@ -14,7 +14,8 @@ import company.evo.dawg.PayloadsDAWG;
 
 public class SuffixesDAWG extends PayloadsDAWG {
     public SuffixesDAWG(InputStream stream) throws IOException {
-        super(stream);
+        // a payload is (count, paradigmId, idx), 3 big-endian shorts: all of them are decoded once, here
+        super(stream, 3);
     }
 
     protected static SuffixForm decodePayload(Payload payload) throws IOException {
@@ -28,11 +29,9 @@ public class SuffixesDAWG extends PayloadsDAWG {
     public List<SuffixForm> similarSuffixes(String word, Map<Character,String> replaceChars)
         throws IOException
     {
-        List<SuffixForm> foundSuffixes = new ArrayList<>();
-        for (Payload payload : similarItems(word, replaceChars)) {
-            foundSuffixes.add(decodePayload(payload));
-        }
-        return foundSuffixes;
+        // straight from the payloads decoded at load - no payload walk, base64 decoding or streams per lookup
+        return similarRecords(word, replaceChars,
+            (key, records, at) -> new SuffixForm(key, records[at], records[at + 1], records[at + 2]));
     }
 
     public static class SuffixForm {

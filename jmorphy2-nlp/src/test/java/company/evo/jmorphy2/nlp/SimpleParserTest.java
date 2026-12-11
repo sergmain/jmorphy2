@@ -1,10 +1,10 @@
 package company.evo.jmorphy2.nlp;
 
-import org.junit.Test;
-import org.junit.Before;
-import org.junit.runner.RunWith;
-import org.junit.runners.JUnit4;
-import static org.junit.Assert.assertEquals;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.util.List;
@@ -13,27 +13,22 @@ import company.evo.jmorphy2.MorphAnalyzer;
 import company.evo.jmorphy2.Jmorphy2TestsHelpers;
 
 
-@RunWith(JUnit4.class)
+@Execution(ExecutionMode.CONCURRENT)
 public class SimpleParserTest {
-    private MorphAnalyzer morph;
-    private Parser parser;
-    private boolean initialized = false;
+    private static MorphAnalyzer morph;
+    private static Parser parser;
 
     private static final String TAGGER_RULES_RESOURCE = "/tagger_rules.txt";
     private static final String PARSER_RULES_RESOURCE = "/parser_rules.txt";
 
-    @Before
-    public void setUp() throws IOException {
-        if (initialized) {
-            return;
-        }
+    @BeforeAll
+    public static void setUp() throws IOException {
         morph = Jmorphy2TestsHelpers.newMorphAnalyzer("ru");
         parser = new SimpleParser(morph,
                                   new SimpleTagger(morph,
-                                                   new Ruleset(getClass().getResourceAsStream(TAGGER_RULES_RESOURCE))),
-                                  new Ruleset(getClass().getResourceAsStream(PARSER_RULES_RESOURCE)),
+                                                   new Ruleset(SimpleParserTest.class.getResourceAsStream(TAGGER_RULES_RESOURCE))),
+                                  new Ruleset(SimpleParserTest.class.getResourceAsStream(PARSER_RULES_RESOURCE)),
                                   100);
-        initialized = true;
     }
 
     // @Test

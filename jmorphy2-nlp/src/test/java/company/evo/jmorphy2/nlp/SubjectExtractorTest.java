@@ -1,10 +1,10 @@
 package company.evo.jmorphy2.nlp;
 
-import org.junit.Test;
-import org.junit.Before;
-import org.junit.runner.RunWith;
-import org.junit.runners.JUnit4;
-import static org.junit.Assert.assertEquals;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -13,24 +13,19 @@ import company.evo.jmorphy2.MorphAnalyzer;
 import company.evo.jmorphy2.Jmorphy2TestsHelpers;
 
 
-@RunWith(JUnit4.class)
+@Execution(ExecutionMode.CONCURRENT)
 public class SubjectExtractorTest {
-    private MorphAnalyzer morph;
-    protected SubjectExtractor subjExtractor;
-    private boolean initialized = false;
+    private static MorphAnalyzer morph;
+    protected static SubjectExtractor subjExtractor;
 
-    @Before
-    public void setUp() throws IOException {
-        if (initialized) {
-            return;
-        }
+    @BeforeAll
+    public static void setUp() throws IOException {
         morph = Jmorphy2TestsHelpers.newMorphAnalyzer("ru");
         Parser parser = new SimpleParser(morph, new SimpleTagger(morph), 100);
         subjExtractor =
             new SubjectExtractor(parser,
                                  "+NP,nomn +NP,accs -PP -Geox NOUN,nomn NOUN,accs LATN NUMB",
                                  true);
-        initialized = true;
     }
 
     @Test

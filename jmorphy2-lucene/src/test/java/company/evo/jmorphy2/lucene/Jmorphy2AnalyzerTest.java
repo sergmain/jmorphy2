@@ -1,10 +1,9 @@
 package company.evo.jmorphy2.lucene;
 
-import org.junit.Test;
-import org.junit.Before;
-import org.junit.runner.RunWith;
-
-import com.carrotsearch.randomizedtesting.RandomizedRunner;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -17,14 +16,13 @@ import org.apache.lucene.analysis.Tokenizer;
 import org.apache.lucene.analysis.TokenFilter;
 import org.apache.lucene.analysis.TokenStream;
 import org.apache.lucene.analysis.core.WhitespaceTokenizer;
-import static org.apache.lucene.tests.analysis.BaseTokenStreamTestCase.assertAnalyzesTo;
 
 
 
-@RunWith(RandomizedRunner.class)
+@Execution(ExecutionMode.CONCURRENT)
 public class Jmorphy2AnalyzerTest extends BaseFilterTestCase {
-    @Before
-    public void setUp() throws IOException {
+    @BeforeAll
+    public static void setUp() throws IOException {
         init();
     }
 

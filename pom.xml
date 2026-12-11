@@ -6,7 +6,7 @@
 
     <groupId>com.htrucker</groupId>
     <artifactId>jmorphy2-parent</artifactId>
-    <version>0.4.0</version>
+    <version>0.5.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>jmorphy2 (parent)</name>
     <description>Java port of pymorphy2 - Maven multi-module build</description>
@@ -28,7 +28,7 @@
         <commons-io.version>2.22.0</commons-io.version>
         <commons-codec.version>1.23.0</commons-codec.version>
         <jackson.version>3.0.2</jackson.version>
-        <junit.version>4.11</junit.version>
+        <junit.version>6.1.1</junit.version>
 
     </properties>
 
@@ -64,6 +64,17 @@
                 <groupId>com.htrucker</groupId>
                 <artifactId>jmorphy2-dicts-uk</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>${junit.version}</version>
+            </dependency>
+            <!-- the launcher surefire runs the platform with must be the same version as the engine -->
+            <dependency>
+                <groupId>org.junit.platform</groupId>
+                <artifactId>junit-platform-launcher</artifactId>
+                <version>${junit.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

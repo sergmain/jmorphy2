@@ -1,9 +1,7 @@
 package company.evo.jmorphy2.nlp;
 
-import org.junit.Test;
-import org.junit.Before;
-import org.junit.runner.RunWith;
-import org.junit.runners.JUnit4;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
 import java.io.BufferedReader;
@@ -14,14 +12,13 @@ import java.util.ArrayList;
 
 
 
-@RunWith(JUnit4.class)
 public class SubjectExtractorBenchmark extends SubjectExtractorTest {
     private static final String PHRASES_RESOURCE = "/phrases.txt";
     private static final int DEFAULT_REPEATS = 5;
 
     private List<String[]> phrases;
 
-    @Before
+    @BeforeEach
     public void loadResources() throws IOException {
         loadPhrases(PHRASES_RESOURCE);
     }

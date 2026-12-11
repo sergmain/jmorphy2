@@ -3,12 +3,12 @@ package company.evo.jmorphy2;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.JUnit4;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Regression guard for the NPE introduced by the Guava-removal / Jackson-3 migration
@@ -25,7 +25,7 @@ import static org.junit.Assert.assertTrue;
  * null-tolerant contract for the query methods so the immutable-set form cannot silently
  * creep back in.
  */
-@RunWith(JUnit4.class)
+@Execution(ExecutionMode.CONCURRENT)
 public class TagNullToleranceTest {
 
     private static Tag.Storage storageWith(String... grammemeValues) {

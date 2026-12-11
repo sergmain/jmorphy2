@@ -18,6 +18,11 @@ class Dict {
         }
     }
 
+    // the number of units - every node, and every leaf holding a value, is one unit
+    int size() {
+        return units.length;
+    }
+
     public boolean contains(byte[] key) {
         int index = followBytes(key);
         if (index == MISSING) {
@@ -51,6 +56,60 @@ class Dict {
         }
 
         return index;
+    }
+
+    // follows the UTF-8 bytes of s - exactly the bytes s.getBytes(UTF_8) gives: a surrogate pair as one 4-byte
+    // sequence, a lone surrogate as '?' - without allocating them
+    public int followString(String s, int index) {
+        final int length = s.length();
+        for (int i = 0; i < length; i++) {
+            final char c = s.charAt(i);
+            if (Character.isHighSurrogate(c) && i + 1 < length && Character.isLowSurrogate(s.charAt(i + 1))) {
+                index = followCodePoint(Character.toCodePoint(c, s.charAt(i + 1)), index);
+                i++;
+            }
+            else {
+                index = followChar(c, index);
+            }
+            if (index == MISSING) {
+                return MISSING;
+            }
+        }
+        return index;
+    }
+
+    // one char, as String.valueOf(c).getBytes(UTF_8) encodes it: a lone surrogate is '?'
+    public int followChar(char c, int index) {
+        return Character.isSurrogate(c) ? followByte((byte) '?', index) : followCodePoint(c, index);
+    }
+
+    private int followCodePoint(int cp, int index) {
+        if (cp < 0x80) {
+            return followByte((byte) cp, index);
+        }
+        if (cp < 0x800) {
+            index = followByte((byte) (0xC0 | (cp >> 6)), index);
+        }
+        else {
+            if (cp < 0x10000) {
+                index = followByte((byte) (0xE0 | (cp >> 12)), index);
+            }
+            else {
+                index = followByte((byte) (0xF0 | (cp >> 18)), index);
+                if (index == MISSING) {
+                    return MISSING;
+                }
+                index = followByte((byte) (0x80 | ((cp >> 12) & 0x3F)), index);
+            }
+            if (index == MISSING) {
+                return MISSING;
+            }
+            index = followByte((byte) (0x80 | ((cp >> 6) & 0x3F)), index);
+        }
+        if (index == MISSING) {
+            return MISSING;
+        }
+        return followByte((byte) (0x80 | (cp & 0x3F)), index);
     }
 
     public int followByte(byte c, int index) {

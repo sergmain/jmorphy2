@@ -1,9 +1,7 @@
 package company.evo.jmorphy2.nlp;
 
-import org.junit.Test;
-import org.junit.Before;
-import org.junit.runner.RunWith;
-import org.junit.runners.JUnit4;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 
@@ -11,12 +9,11 @@ import company.evo.jmorphy2.MorphAnalyzer;
 import company.evo.jmorphy2.Jmorphy2TestsHelpers;
 
 
-@RunWith(JUnit4.class)
 public class SimpleParserBenchmark {
     private MorphAnalyzer morph;
     private Parser parser;
 
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         morph = Jmorphy2TestsHelpers.newMorphAnalyzer("ru");
         parser = new SimpleParser(morph, new SimpleTagger(morph));

@@ -1,10 +1,9 @@
 package company.evo.jmorphy2.lucene;
 
-import org.junit.Test;
-import org.junit.Before;
-import org.junit.runner.RunWith;
-
-import com.carrotsearch.randomizedtesting.RandomizedRunner;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -15,7 +14,6 @@ import org.apache.lucene.analysis.Tokenizer;
 import org.apache.lucene.analysis.TokenFilter;
 import org.apache.lucene.analysis.TokenStream;
 import org.apache.lucene.analysis.core.WhitespaceTokenizer;
-import static org.apache.lucene.tests.analysis.BaseTokenStreamTestCase.assertAnalyzesTo;
 
 import company.evo.jmorphy2.nlp.Ruleset;
 import company.evo.jmorphy2.nlp.Tagger;
@@ -25,14 +23,14 @@ import company.evo.jmorphy2.nlp.SimpleParser;
 import company.evo.jmorphy2.nlp.SubjectExtractor;
 
 
-@RunWith(RandomizedRunner.class)
+@Execution(ExecutionMode.CONCURRENT)
 public class Jmorphy2SubjectFilterTest extends BaseFilterTestCase {
     private static final String TAGGER_RULES_RESOURCE = "/tagger_rules.txt";
     private static final String PARSER_RULES_RESOURCE = "/parser_rules.txt";
 
     private SubjectExtractor subjExtractor;
 
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         init();
 

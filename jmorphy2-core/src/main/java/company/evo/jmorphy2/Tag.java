@@ -150,9 +150,18 @@ public class Tag {
         return false;
     }
 
+    // grammemes is final and unmodifiable and Grammeme's fields are final, so the hash never changes: it's computed once
+    // instead of walking the set on every call - MorphAnalyzer.filterDups() hashes the tag of every candidate parse
+    private int hash;
+
     @Override
     public int hashCode() {
-        return Objects.hash(grammemes);
+        int h = hash;
+        if (h == 0) {
+            h = Objects.hash(grammemes);
+            hash = h;
+        }
+        return h;
     }
 
     @Override

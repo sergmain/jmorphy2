@@ -1,12 +1,12 @@
 package company.evo.jmorphy2;
 
-import org.junit.Test;
-import org.junit.Before;
-import org.junit.runner.RunWith;
-import org.junit.runners.JUnit4;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertFalse;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -14,16 +14,14 @@ import java.util.List;
 import java.util.ArrayList;
 
 
-@RunWith(JUnit4.class)
+@Execution(ExecutionMode.CONCURRENT)
 public class MorphAnalyzerTest {
-    private MorphAnalyzer morph;
-    private boolean initialized = false;
+    // one analyzer for the class: everything it holds is read-only once built, so concurrent parse() calls are safe
+    private static MorphAnalyzer morph;
 
-    @Before
-    public void setUp() throws IOException {
-        if (!initialized) {
-            morph = Jmorphy2TestsHelpers.newMorphAnalyzer("ru");
-        }
+    @BeforeAll
+    public static void setUp() throws IOException {
+        morph = Jmorphy2TestsHelpers.newMorphAnalyzer("ru");
     }
 
     @Test

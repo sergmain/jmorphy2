@@ -14,7 +14,8 @@ import company.evo.dawg.PayloadsDAWG;
 
 public class WordsDAWG extends PayloadsDAWG {
     public WordsDAWG(InputStream stream) throws IOException {
-        super(stream);
+        // a payload is (paradigmId, idx), 2 big-endian shorts: all of them are decoded once, here
+        super(stream, 2);
     }
 
     protected static WordForm decodePayload(Payload payload) throws IOException {
@@ -27,11 +28,8 @@ public class WordsDAWG extends PayloadsDAWG {
     public List<WordForm> similarWords(String word, Map<Character,String> replaceChars)
         throws IOException
     {
-        List<WordForm> foundWords = new ArrayList<>();
-        for (Payload payload : similarItems(word, replaceChars)) {
-            foundWords.add(decodePayload(payload));
-        }
-        return foundWords;
+        // straight from the payloads decoded at load - no payload walk, base64 decoding or streams per lookup
+        return similarRecords(word, replaceChars, (key, records, at) -> new WordForm(key, records[at], records[at + 1]));
     }
 
     public static class WordForm {
