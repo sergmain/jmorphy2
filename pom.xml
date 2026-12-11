@@ -6,7 +6,7 @@
 
     <groupId>com.htrucker</groupId>
     <artifactId>jmorphy2-parent</artifactId>
-    <version>0.5.0-SNAPSHOT</version>
+    <version>0.5.0</version>
     <packaging>pom</packaging>
     <name>jmorphy2 (parent)</name>
     <description>Java port of pymorphy2 - Maven multi-module build</description>
@@ -27,8 +27,8 @@
         <lucene.version>10.6.0</lucene.version>
         <commons-io.version>2.22.0</commons-io.version>
         <commons-codec.version>1.23.0</commons-codec.version>
-        <jackson.version>3.0.2</jackson.version>
-        <junit.version>6.1.1</junit.version>
+        <jackson.version>3.1.8</jackson.version>
+        <junit.version>6.1.3</junit.version>
 
     </properties>
 
