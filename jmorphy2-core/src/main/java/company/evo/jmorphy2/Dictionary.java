@@ -55,8 +55,9 @@ public final class Dictionary {
 
         @SuppressWarnings("unchecked")
         private static Meta parseMeta(InputStream stream) throws IOException {
-            Map<String,Object> rawMeta = new HashMap<>();
             List<List<Object>> parsed = (List<List<Object>>) JSONUtils.parseJSON(stream);
+            // one entry per pair: sized by the file, so the map doesn't grow (ru meta.json: 21 pairs, uk: 16)
+            Map<String,Object> rawMeta = HashMap.newHashMap(parsed.size());
             for (List<Object> pair : parsed) {
                 rawMeta.put((String) pair.get(0), pair.get(1));
             }
@@ -87,9 +88,9 @@ public final class Dictionary {
             return paradigms;
         }
 
-        @SuppressWarnings("unchecked")
-        private static String[] parseSuffixes(InputStream stream) throws IOException {
-            return ((List<String>) JSONUtils.parseJSON(stream)).toArray(new String[0]);
+        // straight into an array of meta's suffixes_length (ru: 14,623, uk: 6,466)
+        private static String[] parseSuffixes(InputStream stream, Meta meta) throws IOException {
+            return JSONUtils.parseStringArray(stream, (int) meta.suffixesLength);
         }
 
         @SuppressWarnings("unchecked")
@@ -99,13 +100,13 @@ public final class Dictionary {
             }
         }
 
-        @SuppressWarnings("unchecked")
-        private static Tag[] parseGramtab(Tag.Storage tagStorage, InputStream stream) throws IOException {
-            List<String> tagStrings = (List<String>) JSONUtils.parseJSON(stream);
-            int tagsLength = tagStrings.size();
+        // the tag strings straight into an array of meta's gramtab_length (ru: 5,073, uk: 4,300)
+        private static Tag[] parseGramtab(Tag.Storage tagStorage, InputStream stream, Meta meta) throws IOException {
+            String[] tagStrings = JSONUtils.parseStringArray(stream, (int) meta.gramtabLength);
+            int tagsLength = tagStrings.length;
             Tag[] gramtab = new Tag[tagsLength];
             for (int i = 0; i < tagsLength; i++) {
-                gramtab[i] = tagStorage.newTag(tagStrings.get(i));
+                gramtab[i] = tagStorage.newTag(tagStrings[i]);
             }
             return gramtab;
         }
@@ -130,8 +131,8 @@ public final class Dictionary {
                                                                         PREDICTION_SUFFIXES_FILENAME_TEMPLATE,
                                                                         meta.compileOptions.paradigmPrefixes.length),
                                                 parseParadigms(paradigmsStream),
-                                                parseSuffixes(suffixesStream),
-                                                parseGramtab(tagStorage, gramtabStream));
+                                                parseSuffixes(suffixesStream, meta),
+                                                parseGramtab(tagStorage, gramtabStream, meta));
                 }
             }
             return cachedDict;

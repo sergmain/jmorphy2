@@ -44,11 +44,11 @@ public class PayloadsDAWG extends DAWG {
         // an empty guide comes with a DAWG that holds no key at all (uk prediction-suffixes-1..3.dawg): nothing to decode,
         // and every lookup misses on its first char
         if (loadedGuide.size() > 0) {
-            builder.walkKeys(Dict.ROOT);
+            builder.build();
         }
         guide = null;
         recordsAt = builder.recordsAt;
-        records = Arrays.copyOf(builder.records, builder.size);
+        records = builder.records;
         this.shortsPerPayload = shortsPerPayload;
     }
 
@@ -195,11 +195,15 @@ public class PayloadsDAWG extends DAWG {
         private final Dict dict;
         private final Guide guide;
         private final int shortsPerPayload;
+        private static final int NOT_REACHED = -1;
+        private static final int COUNTED = -2;
+
         private final boolean[] walked;
         private byte[] payload = new byte[16];
 
         final int[] recordsAt;
-        short[] records = new short[1 << 16];
+        // allocated by build() at the exact size a counting walk gives; empty for a DAWG that holds no key
+        short[] records = new short[0];
         int size;
 
         RecordsBuilder(Dict dict, Guide guide, int shortsPerPayload) {
@@ -208,7 +212,53 @@ public class PayloadsDAWG extends DAWG {
             this.shortsPerPayload = shortsPerPayload;
             this.walked = new boolean[dict.size()];
             this.recordsAt = new int[dict.size()];
-            Arrays.fill(recordsAt, -1);
+            Arrays.fill(recordsAt, NOT_REACHED);
+        }
+
+        // two walks over the keys: the first counts the shorts the records take - a payload count and the payloads of
+        // every distinct node reached by 'key 0x01' - so records is allocated once, at its final size, instead of growing
+        // from a guess and being trimmed (ru words.dawg: 713,296 shorts, ru prediction-suffixes-0.dawg: 664,126);
+        // the second decodes
+        void build() {
+            final int shorts = countKeys(Dict.ROOT);
+            records = new short[shorts];
+            Arrays.fill(walked, false);
+            walkKeys(Dict.ROOT);
+            if (size != records.length) {
+                throw new IllegalStateException("counted " + records.length + " shorts of records, decoded " + size);
+            }
+        }
+
+        // the shorts the records of the keys below index take; a payload node, once counted, is marked COUNTED - still
+        // negative, so walkKeys() decodes it
+        private int countKeys(int index) {
+            walked[index] = true;
+            int shorts = 0;
+            for (byte label = guide.child(index); label != 0; ) {
+                final int next = follow(label, index);
+                if (label == PAYLOAD_SEPARATOR) {
+                    if (recordsAt[next] == NOT_REACHED) {
+                        recordsAt[next] = COUNTED;
+                        shorts += 1 + payloadsCount(next) * shortsPerPayload;
+                    }
+                }
+                else if (!walked[next]) {
+                    shorts += countKeys(next);
+                }
+                label = guide.sibling(next);
+            }
+            return shorts;
+        }
+
+        // how many payloads payloadsBelow() finds below index
+        private int payloadsCount(int index) {
+            int count = dict.hasValue(index) ? 1 : 0;
+            for (byte label = guide.child(index); label != 0; ) {
+                final int next = follow(label, index);
+                count += payloadsCount(next);
+                label = guide.sibling(next);
+            }
+            return count;
         }
 
         void walkKeys(int index) {

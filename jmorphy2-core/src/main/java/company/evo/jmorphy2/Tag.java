@@ -171,7 +171,9 @@ public class Tag {
 
     // TODO: make as API
     static public class Storage {
-        private final Map<String,Tag> tags = new HashMap<>();
+        // sized for the bundled dictionaries, so the map doesn't grow while one loads: a loaded analyzer holds 4,569 distinct
+        // tags for ru (gramtab_length 5,073), 3,366 for uk (4,300) - both in the 8,192-bucket table the map grew to before
+        private final Map<String,Tag> tags = HashMap.newHashMap(4_600);
         private final Map<String,Grammeme> grammemes = new HashMap<>();
 
         static String normalizeGrammemeValue(String grammemeValue) {

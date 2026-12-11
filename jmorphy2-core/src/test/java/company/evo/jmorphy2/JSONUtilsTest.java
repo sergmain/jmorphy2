@@ -11,8 +11,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
@@ -57,5 +59,45 @@ public class JSONUtilsTest {
         Object obj = parse("{\"k\": \"v\"}");
         assertTrue(obj instanceof Map);
         assertEquals("v", ((Map<String,Object>) obj).get("k"));
+    }
+
+    private static String[] parseStrings(String json, int expectedLength) throws IOException {
+        return JSONUtils.parseStringArray(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)), expectedLength);
+    }
+
+    @Test
+    public void test_parseStringArray_expectedLength() throws IOException {
+        assertArrayEquals(new String[]{"", "а", "ями", "NOUN,anim sing,nomn"},
+            parseStrings("[\"\", \"а\", \"ями\", \"NOUN,anim sing,nomn\"]", 4));
+        assertArrayEquals(new String[0], parseStrings("[]", 0));
+    }
+
+    @Test
+    public void test_parseStringArray_moreThanExpected() throws IOException {
+        assertArrayEquals(new String[]{"a", "b", "c"}, parseStrings("[\"a\", \"b\", \"c\"]", 1));
+        assertArrayEquals(new String[]{"a", "b"}, parseStrings("[\"a\", \"b\"]", 0));
+
+        final StringBuilder json = new StringBuilder("[");
+        final String[] expected = new String[100];
+        for (int i = 0; i < expected.length; i++) {
+            expected[i] = "s" + i;
+            json.append(i == 0 ? "" : ",").append('"').append(expected[i]).append('"');
+        }
+        assertArrayEquals(expected, parseStrings(json.append(']').toString(), 3));
+    }
+
+    @Test
+    public void test_parseStringArray_fewerThanExpected() throws IOException {
+        assertArrayEquals(new String[]{"a", "b"}, parseStrings("[\"a\", \"b\"]", 5));
+        assertArrayEquals(new String[0], parseStrings("[]", 5));
+        assertArrayEquals(new String[]{"a"}, parseStrings("[\"a\"]", -1));
+    }
+
+    @Test
+    public void test_parseStringArray_notAnArrayOfStrings() {
+        assertThrows(IOException.class, () -> parseStrings("{\"k\": \"v\"}", 1));
+        assertThrows(IOException.class, () -> parseStrings("[\"a\", 1]", 2));
+        assertThrows(IOException.class, () -> parseStrings("[\"a\", [\"b\"]]", 2));
+        assertThrows(IOException.class, () -> parseStrings("[\"a\", null]", 2));
     }
 }

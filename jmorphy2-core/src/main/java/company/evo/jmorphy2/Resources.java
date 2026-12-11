@@ -29,8 +29,10 @@ public class Resources {
     }
 
     public static Set<String> getKnownPrefixes(MorphAnalyzer.Lang lang) throws IOException {
-        Set<String> prefixes = new HashSet<>();
-        for (String line: readLines(lang, "known_prefixes.txt")) {
+        List<String> lines = readLines(lang, "known_prefixes.txt");
+        // sized by the file (ru: 144 prefixes, uk: 444), so the set doesn't grow
+        Set<String> prefixes = HashSet.newHashSet(lines.size());
+        for (String line: lines) {
             prefixes.add(line.toLowerCase());
         }
         return prefixes;
